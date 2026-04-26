@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1>Последние посты</h1>
+{% for post in posts.items %}
+<div class="card mb-4">
+  <div class="card-body">
+      <h5 class="card-title"><a href="{{ url_for('post', post_id=post.id) }}">{{ post.title }}</a></h5>
+      <p class="card-text text-muted">Автор: {{ post.author.username }}, Дата: {{ post.date_posted.strftime('%d.%m.%Y %H:%M') }}</p>
+      <p class="card-text">{{ post.content[:150] }}...</p>
+      {% if current_user.is_authenticated and current_user == post.author %}
+          <a href="{{ url_for('update_post', post_id=post.id) }}" class="btn btn-warning btn-sm">Редактировать</a>
+          <form action="{{ url_for('delete_post', post_id=post.id) }}" method="POST" style="display:inline;">
+              <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Вы уверены?')">Удалить</button>
+          </form>
+      {% endif %}
+  </div>
+</div>
+{% endfor %}
+<nav aria-label="Page navigation">
+  <ul class="pagination justify-content-center">
+      {% if posts.has_prev %}
+          <li class="page-item"><a class="page-link" href="{{ url_for('home', page=posts.prev_num) }}">Назад</a></li>
+      {% else %}
+          <li class="page-item disabled"><span>Назад</span></li>
+      {% endif %}
+      
+      {% for num in posts.iter_pages(left_edge=1, right_edge=1) %}
+          {% if num %}
+              {% if posts.page == num %}
+                  <li class="page-item active"><span>{{ num }}</span></li>
+              {% else %}
+                  <li class="page-item"><a href="{{ url_for('home', page=num) }}">{{ num }}</a></li>
+              {% endif %}
+          {% else %}
+              <li class="page-item disabled"><span>...</span></li>
+          {% endif %}
+      {% endfor %}
+      
+      {% if posts.has_next %}
+          <li class="page-item"><a class="page-link" href="{{ url_for('home', page=posts.next_num) }}">Вперед</a></li>
+      {% else %}
+          <li class="page-item disabled"><span>Вперед</span></li>
+      {% endif %}
+  </ul>
+</nav>
+{% endblock %}

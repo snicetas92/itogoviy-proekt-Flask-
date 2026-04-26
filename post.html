@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+      <h2>{{ post.title }}</h2>
+      <p><small>Автор: {{ post.author.username }} | Дата: {{ post.date_posted.strftime('%d.%m.%Y %H:%M') }}</small></p>
+      <hr>
+      {{ post.content }}
+      
+      {% if current_user.is_authenticated and current_user == post.author %}
+          <hr>
+          <a href="{{ url_for('update_post', post_id=post.id) }}" class="btn btn-warning btn-sm me-2">Редактировать</a>
+          <form action="{{ url_for('delete_post', post_id=post.id) }}" method="POST" style="display:inline;">
+              <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Вы уверены?')">Удалить</button>
+          </form>
+      {% endif %}
+      
+      <hr>
+      <a href="{{ url_for('home') }}" class="btn btn-secondary mt-3">Вернуться к списку постов</a>
+  </div>
+</div>
+{% endblock %}
